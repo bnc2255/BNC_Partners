@@ -149,7 +149,9 @@ const Login = () => {
       const dbRole = partner.loginRole === 'consumer' ? 'consumer' : 'provider';
       localStorage.setItem('dashboardRole', dbRole);
 
-      window.location.href = isPartnerProfileComplete(partner) ? '/dashboard' : '/complete-profile';
+      // came from the AI chat's login prompt: go back to the conversation
+      const home = new URLSearchParams(location.search).get('next') === 'chat' ? '/start-chatting' : '/dashboard';
+      window.location.href = isPartnerProfileComplete(partner) ? home : '/complete-profile';
     } catch (error) {
       console.error('Login error:', error);
       setErrors({ general: error?.message || t('login.errors.loginFailed') });

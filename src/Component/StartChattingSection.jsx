@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import {
   Send,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import RequirementVoiceModal from './RequirementVoiceModal';
 import { submitVoiceRequirement } from '../lib/supabaseData';
+import { GUEST_CHAT_LIMIT, clearGuestChat, countGuestMessage, isChatLocked, loadGuestChat, saveGuestChat } from '../lib/guestChat';
 
 
 const StartChattingSection = ({ embedded = false, compact = false }) => {
@@ -24,7 +25,8 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
   const textAlign = isRtl ? 'text-right' : 'text-left';
   const rowDirection = isRtl ? 'flex-row-reverse' : 'flex-row';
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(loadGuestChat); // after login, carry on the guest conversation
+  const [isLocked, setIsLocked] = useState(isChatLocked);
   const [isLoading, setIsLoading] = useState(false);
   const [isRequirementModalOpen, setIsRequirementModalOpen] = useState(false);
   const messagesEndRef = useRef(null);
@@ -42,6 +44,8 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
       localStorage.setItem('hasSeenStartChattingVideo', 'true');
     }
   }, [compact]);
+
+  useEffect(() => { clearGuestChat(); }, []);
 
   const quickCardsRaw = t('startChatting.quickCards', { returnObjects: true });
   const categoryItemsRaw = t('startChatting.categories.items', { returnObjects: true });
@@ -76,6 +80,9 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
 
   const sendMessage = async (text) => {
     if (!text.trim()) return;
+    if (isChatLocked()) { setIsLocked(true); return; }
+    const giveBack = countGuestMessage();
+    setIsLocked(isChatLocked());
 
     const userMessage = { type: 'user', text, time: formatTime(new Date()) };
     setMessages((prev) => [...prev, userMessage]);
@@ -130,6 +137,8 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
         )
       );
     } catch {
+      giveBack();
+      setIsLocked(isChatLocked());
       setMessages((prev) => [
         ...prev,
         { type: 'bot', text: t('startChatting.chat.errorGeneric'), time: formatTime(new Date()) }
@@ -313,7 +322,7 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
                     {t('startChatting.hero.subtitle')}
                   </p>
 
-                  <div className={`w-full max-w-xl grid grid-cols-2 ${compact ? 'gap-1.5 mb-2' : 'gap-3 mb-6'} mx-auto`}>
+                  {!isLocked && <div className={`w-full max-w-xl grid grid-cols-2 ${compact ? 'gap-1.5 mb-2' : 'gap-3 mb-6'} mx-auto`}>
                     {quickCards.map((item, index) => (
                       <button
                         key={`${item.title}-${index}`}
@@ -324,7 +333,7 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
                         <div className={`${compact ? 'text-[9px] mt-0.5 leading-snug' : 'text-xs mt-1'} text-gray-500 group-hover:text-[#DC2626]/80`}>{item.subtitle}</div>
                       </button>
                     ))}
-                  </div>
+                  </div>}
                 </div>
               )}
 
@@ -388,6 +397,27 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
             </div>
 
             <div className={`bg-white ${compact ? 'p-3' : 'p-4'}`}>
+              {isLocked ? (
+                <div role="status" className={`mx-auto max-w-3xl rounded-2xl border border-gray-200 bg-[#f5f5f7] text-center ${compact ? 'p-3.5' : 'p-5'}`}>
+                  <p className={`${compact ? 'text-[14px]' : 'text-[17px]'} font-semibold text-[#1d1d1f]`}>{t('startChatting.chat.loginTitle')}</p>
+                  <p className={`mt-1 ${compact ? 'text-[12px]' : 'text-[14px]'} text-[#6e6e73]`}>{t('startChatting.chat.loginText', { limit: GUEST_CHAT_LIMIT })}</p>
+                  <div className="mt-3 flex items-center justify-center gap-2">
+                    <Link
+                      to="/login?next=chat"
+                      onClick={() => saveGuestChat(messages)}
+                      className={`rounded-full bg-[#DC2626] font-semibold text-white transition-colors hover:bg-[#B91C1C] ${compact ? 'px-5 py-2 text-[13px]' : 'px-6 py-2.5 text-[14px]'}`}
+                    >
+                      {t('startChatting.chat.loginButton')}
+                    </Link>
+                    <Link
+                      to="/?open=partner"
+                      className={`rounded-full border border-gray-300 bg-white font-semibold text-[#1d1d1f] transition-colors hover:border-gray-400 ${compact ? 'px-5 py-2 text-[13px]' : 'px-6 py-2.5 text-[14px]'}`}
+                    >
+                      {t('startChatting.chat.signUpButton')}
+                    </Link>
+                  </div>
+                </div>
+              ) : (
               <div className="relative max-w-3xl mx-auto group">
                 <div className="absolute -inset-3 rounded-3xl bg-gradient-to-r from-[#F5F5F7] via-[#f5f7ff] to-[#e9f2ff] opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-100" />
                 <div className="relative rounded-2xl transition-all duration-300 shadow-[0_10px_24px_rgba(15,23,42,0.08)] hover:shadow-[0_16px_30px_rgba(220, 38, 38,0.18)]">
@@ -422,6 +452,7 @@ const StartChattingSection = ({ embedded = false, compact = false }) => {
                 </div>
                 </div>
               </div>
+              )}
               <p className={`${compact ? 'mt-2 text-[9px]' : 'mt-3 text-xs'} text-center text-gray-400`}>
                {t('startChatting.chat.assistantDisclaimer')}
               </p>

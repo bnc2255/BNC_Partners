@@ -3096,6 +3096,10 @@
         "generic": "Voice input error.",
         "genericWithCode": "Voice input error: {{code}}"
       },
+      "loginTitle": "Log in to keep chatting",
+      "loginText": "You have used your {{limit}} free messages.",
+      "loginButton": "Log in",
+      "signUpButton": "Sign up",
       "botFallback": "Thanks! We received your message. Our team will reply shortly.",
       "errorPrefix": "Error: {{message}}.",
       "errorGeneric": "Error, please try again.",

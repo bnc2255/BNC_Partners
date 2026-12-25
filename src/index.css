@@ -52,6 +52,20 @@
   --font-sans: var(--lg-font);
 }
 
+/* Screen fit: every size on the site follows this one base size (px in our CSS
+   becomes rem in scripts/postcss-fluid-px.mjs). Only the window WIDTH counts, never
+   the height, so toolbars and the Dock cannot shrink the site.
+   14-inch laptops (1400px to 1700px wide, which leaves room for a browser side
+   bar) = 100%; about 95% at 1366px, 81% at
+   1280px and below; big monitors grow (112% at 1920px). Phones/tablets stay 100%. */
+@media (min-width: 1024px) {
+  html { font-size: clamp(13px, 2.5vw - 19px, max(16px, min(0.9375vw, 18px), 0.86vw)); }
+}
+@theme {
+  --text-xs: max(12px, 0.75rem);
+  --text-sm: max(12px, 0.875rem);
+}
+
 /* One neutral ladder everywhere: slate/gray/zinc/neutral become Apple's
    graphite greys, and decorative blues/purples settle into the same greys
    so the site stays white, black, grey and red. Status greens/ambers stay. */
@@ -1132,3 +1146,13 @@ input[placeholder*="search" i]:focus-visible { outline: none; }
 .lg-ai-sheen { left: -40px; transform: skewX(-20deg); animation: lg-ai-sheen 4.2s ease-in-out infinite; }
 @keyframes lg-ai-sheen { 0% { left: -40px; } 45%, 100% { left: calc(100% + 40px); } }
 @media (prefers-reduced-motion: reduce) { .lg-ai-greet, .lg-ai-pill, .lg-ai-sheen { animation: none; } }
+
+/* Message pop-ups (Component/MessagePopup.jsx) */
+.lg-msg-photo { animation: lg-msg-zoom 9s ease-out both; }
+@keyframes lg-msg-zoom { from { transform: scale(1.09); } to { transform: scale(1); } }
+/* one thing at a time in the corner: the AI greeting steps aside for a message,
+   and messages step aside for the open AI chat */
+.lg-ai-greet { transition: opacity 0.25s, visibility 0.25s; }
+html[data-msg-popup] .lg-ai-greet { opacity: 0; visibility: hidden; }
+html:has([data-ai-chat]) .lg-msg { display: none; }
+@media (prefers-reduced-motion: reduce) { .lg-msg-photo { animation: none; } }

@@ -241,7 +241,7 @@ const Hero = () => {
           }
         `}} />
         {isChatOpen && (
-          <section className={`fixed bottom-5 ${isRtl ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} z-50 flex h-[min(520px,calc(100dvh-5rem))] w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_30px_60px_-24px_rgba(13,27,61,0.45)] ${isRtl ? 'rounded-[8px_28px_8px_28px]' : 'rounded-[28px_8px_28px_8px]'}`} aria-label="AI assistant chat">
+          <section data-ai-chat className={`fixed bottom-5 ${isRtl ? 'left-5 sm:left-6' : 'right-5 sm:right-6'} z-50 flex h-[min(520px,calc(100dvh-5rem))] w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_30px_60px_-24px_rgba(13,27,61,0.45)] ${isRtl ? 'rounded-[8px_28px_8px_28px]' : 'rounded-[28px_8px_28px_8px]'}`} aria-label="AI assistant chat">
             {/* header: the same glassy black-to-red gradient as the launcher, with the founder's photo */}
             <header className="relative flex h-16 shrink-0 items-center justify-between overflow-hidden bg-[linear-gradient(120deg,#0e0e10_0%,#2a0b0d_40%,#7f1d1d_75%,#dc2626_100%)] px-4 text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.08)]">
               <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.14] to-transparent" />

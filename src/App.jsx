@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import { RouteLoader, BootReady } from './components/ui/LegLoader';
 import SiteSEO from './seo/SiteSEO';
 import NotFound from './pages/NotFound';
+import MessagePopup from './Component/MessagePopup';
 import LiquidEffects from './components/ui/LiquidEffects';
 import site from './seo/site.json';
 import { Navigate } from 'react-router-dom';
@@ -133,6 +134,7 @@ function App() {
       <Suspense fallback={null}>
         <RoleSelectionModal />
       </Suspense>
+      <MessagePopup />
       <div className="min-h-screen flex flex-col">
         <Suspense fallback={routeFallback}>
           <Routes>
